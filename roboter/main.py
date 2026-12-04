@@ -26,6 +26,8 @@ RED = "\033[31m"
 YELLOW = "\033[33m"
 RESET = "\033[0m"
 
+DRIVE_MULT = 0.75
+
 print(f"{YELLOW}Initialisierung startet.{RESET}")
 print(f"{YELLOW}Sensoren werden initialisiert.{RESET}")
 liniensensoren = QTRRCSensors()
@@ -35,13 +37,13 @@ print(f"{GREEN}Sensoren Initialisierung erfolgreich.{RESET}")
 print(f"{YELLOW}Motoren werden initialisiert.{RESET}")
 getriebe_uebersetzung = 298
 
-motorLeft = DualPWMMotor("MOTOR_L_IN_1", "MOTOR_L_IN_2", flip_dir=True)
-encoderLeft = Encoder(0, "MOTOR_L_ENCODER_A", "MOTOR_L_ENCODER_B", flip_dir=True, gear_ratio=getriebe_uebersetzung)
-usedPowerLeft = ADC(Pin(40, Pin.IN)) 
+motorRight = DualPWMMotor("MOTOR_L_IN_1", "MOTOR_L_IN_2")
+encoderRight = Encoder(0, "MOTOR_L_ENCODER_A", "MOTOR_L_ENCODER_B", gear_ratio=getriebe_uebersetzung)
+usedPowerRight = ADC(Pin(40, Pin.IN)) 
 
-motorRight = DualPWMMotor("MOTOR_R_IN_1", "MOTOR_R_IN_2")
-encoderRight = Encoder(1, "MOTOR_R_ENCODER_A", "MOTOR_R_ENCODER_B", gear_ratio=getriebe_uebersetzung)
-usedPowerRight = ADC(Pin(43, Pin.IN))
+motorLeft = DualPWMMotor("MOTOR_R_IN_1", "MOTOR_R_IN_2", flip_dir=True)
+encoderLeft = Encoder(1, "MOTOR_R_ENCODER_A", "MOTOR_R_ENCODER_B", flip_dir=True, gear_ratio=getriebe_uebersetzung)
+usedPowerLeft = ADC(Pin(43, Pin.IN))
 print(f"{GREEN}Sensoren Initialisierung erfolgreich.{RESET}")
 
 lenkstärke = 0.0
@@ -49,8 +51,8 @@ links_schwarz = 0.0
 rechts_schwarz = 0.0
 try:
     while(True):
-        links_schwarz*=0.75
-        rechts_schwarz*=0.75
+        links_schwarz*=0.5
+        rechts_schwarz*=0.5
         lenkstärke = 0.0
         helligkeiten = liniensensoren.read()
         for i in helligkeiten:
@@ -90,11 +92,11 @@ try:
 
         lenkstärke/=2
         if abs(lenkstärke)>0.1:
-            motorRight.set_effort(+lenkstärke)
-            motorLeft.set_effort(-lenkstärke)
+            motorRight.set_effort((0.1+lenkstärke)*DRIVE_MULT)
+            motorLeft.set_effort((0.1-lenkstärke)*DRIVE_MULT)
         else:
-            motorRight.set_effort(0.3)
-            motorLeft.set_effort(0.3)
+            motorRight.set_effort(0.3*DRIVE_MULT)
+            motorLeft.set_effort(0.3*DRIVE_MULT)
         
 
 
