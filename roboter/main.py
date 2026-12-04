@@ -31,6 +31,14 @@ DRIVE_MULT = 0.75
 print(f"{YELLOW}Initialisierung startet.{RESET}")
 print(f"{YELLOW}Sensoren werden initialisiert.{RESET}")
 liniensensoren = QTRRCSensors()
+i2c_ro = I2C_Bus.I2C_OBEN_RECHTS()
+i2c_lo = I2C_Bus.I2C_OBEN_LINKS()
+farbsensor_r = TCS34725(i2c_ro)
+farbsensor_l = TCS34725(i2c_lo)
+farbsensor_r.integration_time = 50
+farbsensor_l.integration_time = 50
+farbsensor_r.gain = 16
+farbsensor_l.gain = 16
 print(f"{GREEN}Sensoren Initialisierung erfolgreich.{RESET}")
 
 
@@ -51,6 +59,7 @@ links_schwarz = 0.0
 rechts_schwarz = 0.0
 try:
     while(True):
+        start = time.time_ns()
         links_schwarz*=0.5
         rechts_schwarz*=0.5
         lenkstärke = 0.0
@@ -97,6 +106,7 @@ try:
         else:
             motorRight.set_effort(0.3*DRIVE_MULT)
             motorLeft.set_effort(0.3*DRIVE_MULT)
+        # print(f"Looptime: {(time.time_ns()-start)/1000000}")
         
 
 
