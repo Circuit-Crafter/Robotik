@@ -17,6 +17,12 @@ from neopixel import NeoPixel
 
 def is_black(value: int):
     return value < 250
+def get_clear(sensor: TCS34725):
+    while not sensor._valid():
+        time.sleep_ms(1)
+
+    return sensor._read_u16(0x14)
+
 
 
 
@@ -26,7 +32,7 @@ RED = "\033[31m"
 YELLOW = "\033[33m"
 RESET = "\033[0m"
 
-DRIVE_MULT = 0.75
+DRIVE_MULT = 0.7
 
 print(f"{YELLOW}Initialisierung startet.{RESET}")
 print(f"{YELLOW}Sensoren werden initialisiert.{RESET}")
@@ -35,10 +41,12 @@ i2c_ro = I2C_Bus.I2C_OBEN_RECHTS()
 i2c_lo = I2C_Bus.I2C_OBEN_LINKS()
 farbsensor_r = TCS34725(i2c_ro)
 farbsensor_l = TCS34725(i2c_lo)
-farbsensor_r.integration_time = 50
-farbsensor_l.integration_time = 50
-farbsensor_r.gain = 16
-farbsensor_l.gain = 16
+farbsensor_r.integration_time = 10
+farbsensor_l.integration_time = 10
+farbsensor_r.gain = 4
+farbsensor_l.gain = 4
+farbsensor_r.active = True
+farbsensor_l.active = True
 print(f"{GREEN}Sensoren Initialisierung erfolgreich.{RESET}")
 
 
@@ -60,33 +68,33 @@ rechts_schwarz = 0.0
 try:
     while(True):
         start = time.time_ns()
-        links_schwarz*=0.5
-        rechts_schwarz*=0.5
+        links_schwarz*=0.4
+        rechts_schwarz*=0.4
         lenkstärke = 0.0
         helligkeiten = liniensensoren.read()
-        for i in helligkeiten:
-            # print(wert_aufzeichnen(i), end="")
-            pass
-        # print()
 
+        fsr = farbsensor_r.color_raw[3]
+        fsl = farbsensor_l.color_raw[3]
+        # print(f"LINKS:{fsl}")
+        # print(f"RECHTS:{fsr}")
+        if fsl < 200:
+            lenkstärke+=1
+        if fsr < 200:
+            lenkstärke-=1
 
         if is_black(helligkeiten[5]):
-            # print("Rechts")
             lenkstärke -=0.5
             rechts_schwarz +=1
             links_schwarz -=1
         if is_black(helligkeiten[4]):
-            # print("leicht Rechts")
             lenkstärke -=0.25
             rechts_schwarz +=0.5
             links_schwarz -=0.5
         if is_black(helligkeiten[0]):
-            # print("Links")
             lenkstärke +=0.5
             links_schwarz +=1
             rechts_schwarz -=1
         if is_black(helligkeiten[1]):
-            # print("leicht Links")
             lenkstärke +=0.25
             links_schwarz +=0.5
             rechts_schwarz -=0.5
@@ -101,12 +109,12 @@ try:
 
         lenkstärke/=2
         if abs(lenkstärke)>0.1:
-            motorRight.set_effort((0.1+lenkstärke)*DRIVE_MULT)
-            motorLeft.set_effort((0.1-lenkstärke)*DRIVE_MULT)
+            motorRight.set_effort((0.05+lenkstärke)*DRIVE_MULT)
+            motorLeft.set_effort((0.05-lenkstärke)*DRIVE_MULT)
         else:
             motorRight.set_effort(0.3*DRIVE_MULT)
             motorLeft.set_effort(0.3*DRIVE_MULT)
-        # print(f"Looptime: {(time.time_ns()-start)/1000000}")
+        print(f"Looptime: {(time.time_ns()-start)/1000000}")
         
 
 
