@@ -29,5 +29,17 @@
     ],
     "micropico.autoConnect": true,
     "python.analysis.diagnosticMode": "workspace",
-    "python.analysis.importFormat": "relative"
+    "python.analysis.importFormat": "relative",
+    "micropico.pyIgnore": [
+        "**/.micropico",
+        "**/.vscode",
+        "**/.gitignore",
+        "**/.git",
+        "/helligkeitssensor_beispiel",
+        "**/micropico-2.1.1-xrp-linux-x64.vsix",
+        "**/micropico-2.1.1-xrp-win32-x64.vsix",
+        "roboter",
+        "flashen",
+        "README.md"
+    ]
 }
