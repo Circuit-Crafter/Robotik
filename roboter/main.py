@@ -17,11 +17,7 @@ from neopixel import NeoPixel
 
 def is_black(value: int):
     return value < 250
-def get_clear(sensor: TCS34725):
-    while not sensor._valid():
-        time.sleep_ms(1)
 
-    return sensor._read_u16(0x14)
 
 
 
@@ -68,13 +64,14 @@ rechts_schwarz = 0.0
 try:
     while(True):
         start = time.time_ns()
-        links_schwarz*=0.4
-        rechts_schwarz*=0.4
+        links_schwarz*=0.3
+        rechts_schwarz*=0.3
         lenkstärke = 0.0
         helligkeiten = liniensensoren.read()
 
-        fsr = farbsensor_r.color_raw[3]
-        fsl = farbsensor_l.color_raw[3]
+        fsr = farbsensor_r.clear
+        fsl = farbsensor_l.clear
+
         # print(f"LINKS:{fsl}")
         # print(f"RECHTS:{fsr}")
         if fsl < 200:
@@ -103,14 +100,14 @@ try:
 
 
         if rechts_schwarz>links_schwarz:
-            lenkstärke-=0.4
+            lenkstärke-=0.2
         elif links_schwarz>rechts_schwarz:
-            lenkstärke+=0.4
+            lenkstärke+=0.2
 
-        lenkstärke/=2
+        lenkstärke/=3
         if abs(lenkstärke)>0.1:
-            motorRight.set_effort((0.05+lenkstärke)*DRIVE_MULT)
-            motorLeft.set_effort((0.05-lenkstärke)*DRIVE_MULT)
+            motorRight.set_effort((0.1+lenkstärke)*DRIVE_MULT)
+            motorLeft.set_effort((0.1-lenkstärke)*DRIVE_MULT)
         else:
             motorRight.set_effort(0.3*DRIVE_MULT)
             motorLeft.set_effort(0.3*DRIVE_MULT)

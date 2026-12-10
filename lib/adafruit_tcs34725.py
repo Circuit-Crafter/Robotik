@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2017 Tony DiCola for Adafruit Industries
-#
+#clear()added by Christian Matzdorf lol
 # SPDX-License-Identifier: MIT
 
 """
@@ -160,7 +160,30 @@ class TCS34725:
         green = min(green, 255)
         blue = min(blue, 255)
         return (red, green, blue)
+    @property
+    def clear(self):
+        while not self._valid():
+            time.sleep_us(200)
 
+        return self._read_u16(_REGISTER_CDATA)
+    @property
+    def red(self):
+        while not self._valid():
+            time.sleep_us(200)
+
+        return self._read_u16(_REGISTER_RDATA)
+    @property
+    def green(self):
+        while not self._valid():
+            time.sleep_us(200)
+
+        return self._read_u16(_REGISTER_GDATA)
+    @property
+    def blue(self):
+        while not self._valid():
+            time.sleep_us(200)
+
+        return self._read_u16(_REGISTER_BDATA)
     @property
     def color(self):
         """Read the RGB color detected by the sensor. Returns an int with 8 bits per channel.
