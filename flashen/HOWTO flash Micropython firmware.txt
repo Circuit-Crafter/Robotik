@@ -1,0 +1,18 @@
+1. Press and hold RESET button
+2. Press and hold BOOT button
+3. release RESET button
+4. release BOOT button
+Copy micropython-official-20250809-v1.26.0 to the USB flash drive.
+
+Firmwares:
+* official:
+	https://micropython.org/download/SPARKFUN_XRP_CONTROLLER/
+* Blockly IDE installs:
+	Image: https://github.com/sparkfun/micropython/releases/tag/v1.25.0-preview-beta06
+	and XRPLib into (unfreezed): https://github.com/Open-STEM/XRP_MicroPython
+* with OpenCV:
+* minimal (no Qwiic):
+* with Qwiic:
+	https://github.com/sparkfun/micropython/releases/tag/v1.26.0-preview-beta02
+* Qwiic is pulled in via sparkfun_build.sh: https://github.com/micropython/micropython/compare/master...sparkfun:micropython:build_sparkfun
+	from: https://github.com/sparkfun/Qwiic_Py/releases
