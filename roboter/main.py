@@ -8,7 +8,6 @@ from machine import Pin, ADC
 from imu import IMU
 import math
 from ir_sensors import QTRRCSensors
-from output import *
 
 from machine import Pin
 from neopixel import NeoPixel
@@ -29,6 +28,7 @@ YELLOW = "\033[33m"
 RESET = "\033[0m"
 
 DRIVE_MULT = 0.7
+FWT = 0.05
 
 print(f"{YELLOW}Initialisierung startet.{RESET}")
 print(f"{YELLOW}Sensoren werden initialisiert.{RESET}")
@@ -59,13 +59,14 @@ usedPowerLeft = ADC(Pin(43, Pin.IN))
 print(f"{GREEN}Sensoren Initialisierung erfolgreich.{RESET}")
 
 lenkstärke = 0.0
-links_schwarz = 0.0
-rechts_schwarz = 0.0
+integral_lenkstärke = 0.0
+start = time.time_ns()
 try:
     while(True):
+        dt = (start -time.time_ns())/1000000#ms
         start = time.time_ns()
-        links_schwarz*=0.3
-        rechts_schwarz*=0.3
+        print(0.9**(dt/2))
+        integral_lenkstärke /=(0.9**(dt/2))
         lenkstärke = 0.0
         helligkeiten = liniensensoren.read()
 
@@ -78,40 +79,38 @@ try:
             lenkstärke+=1
         if fsr < 200:
             lenkstärke-=1
+        # rechts ist + lenkstärke, links ist -
 
         if is_black(helligkeiten[5]):
             lenkstärke -=0.5
-            rechts_schwarz +=1
-            links_schwarz -=1
+            integral_lenkstärke +=0.2
         if is_black(helligkeiten[4]):
             lenkstärke -=0.25
-            rechts_schwarz +=0.5
-            links_schwarz -=0.5
+            integral_lenkstärke +=0.1
         if is_black(helligkeiten[0]):
             lenkstärke +=0.5
-            links_schwarz +=1
-            rechts_schwarz -=1
+            integral_lenkstärke -=0.2
         if is_black(helligkeiten[1]):
             lenkstärke +=0.25
-            links_schwarz +=0.5
-            rechts_schwarz -=0.5
+            integral_lenkstärke -=0.1
 
 
 
 
-        if rechts_schwarz>links_schwarz:
-            lenkstärke-=0.2
-        elif links_schwarz>rechts_schwarz:
-            lenkstärke+=0.2
+        if integral_lenkstärke>0.3 and lenkstärke >0.1:
+            lenkstärke+=0.3
+        elif integral_lenkstärke<-0.3 and lenkstärke <-0.1:
+            lenkstärke-=0.3
 
         lenkstärke/=3
         if abs(lenkstärke)>0.1:
-            motorRight.set_effort((0.1+lenkstärke)*DRIVE_MULT)
-            motorLeft.set_effort((0.1-lenkstärke)*DRIVE_MULT)
+            motorRight.set_effort(FWT+lenkstärke)
+            motorLeft.set_effort(FWT-lenkstärke)
         else:
             motorRight.set_effort(0.3*DRIVE_MULT)
             motorLeft.set_effort(0.3*DRIVE_MULT)
         print(f"Looptime: {(time.time_ns()-start)/1000000}")
+        print(f"integral: {integral_lenkstärke}")
         
 
 
