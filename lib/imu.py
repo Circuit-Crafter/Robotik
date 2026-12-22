@@ -320,7 +320,7 @@ class IMU():
         """
         return self.running_pitch
     
-    def get_yaw(self):
+    def get_yaw(self)->float:
         """
         Get the yaw (heading) of the IMU in degrees. Unbounded in range
 

@@ -18,6 +18,21 @@ def is_black(value: int):
     return value < 250
 
 
+def turn_degrees(deg: int)->None:
+    deg *=-1
+    start = imu.get_yaw()
+    if deg <0:
+        motorLeft.set_effort(0.5)
+        motorRight.set_effort(-0.5)
+    else:
+        motorLeft.set_effort(-0.5)
+        motorRight.set_effort(0.5)
+
+    while abs(imu.get_yaw() - start) < abs(deg):
+        time.sleep_ms(1)
+    motorRight.brake()
+    motorLeft.brake()
+    print("drehung abgeschlossen")
 
 
 
@@ -43,6 +58,8 @@ farbsensor_r.gain = 4
 farbsensor_l.gain = 4
 farbsensor_r.active = True
 farbsensor_l.active = True
+imu = IMU()
+imu.calibrate(1)
 print(f"{GREEN}Sensoren Initialisierung erfolgreich.{RESET}")
 
 
@@ -61,11 +78,13 @@ print(f"{GREEN}Sensoren Initialisierung erfolgreich.{RESET}")
 lenkstärke = 0.0
 integral_lenkstärke = 0.0
 start = time.time_ns()
+
+turn_degrees(-90)
 try:
     while(True):
         dt = (start -time.time_ns())/1000000#ms
         start = time.time_ns()
-        print(0.9**(dt/2))
+        # print(0.9**(dt/2))
         integral_lenkstärke /=(0.9**(dt/2))
         lenkstärke = 0.0
         helligkeiten = liniensensoren.read()
@@ -109,8 +128,9 @@ try:
         else:
             motorRight.set_effort(0.3*DRIVE_MULT)
             motorLeft.set_effort(0.3*DRIVE_MULT)
-        print(f"Looptime: {(time.time_ns()-start)/1000000}")
-        print(f"integral: {integral_lenkstärke}")
+        print(imu.get_yaw())
+        # print(f"Looptime: {(time.time_ns()-start)/1000000}")
+        # print(f"integral: {integral_lenkstärke}")
         
 
 
