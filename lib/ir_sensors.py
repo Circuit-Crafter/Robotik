@@ -110,7 +110,7 @@ class QTRRCSensors:
         self.sm.active(1)
 
     @micropython.viper  # type: ignore
-    def read(self):
+    def read(self)->array[int]:
         self.run()
 
         last_states = uint(0x3f0000)  # type: ignore
