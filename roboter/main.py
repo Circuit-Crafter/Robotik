@@ -113,7 +113,6 @@ try:
         if block_green > 0:
             block_green-= dt/1000
         start = time.time_ns()
-        # print(0.9**(dt/2))
         integral_lenkstärke /=(0.9**(dt/2))
         lenkstärke = 0.0
         helligkeiten = liniensensoren.read()
